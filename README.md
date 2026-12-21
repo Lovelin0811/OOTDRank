@@ -40,7 +40,7 @@ cp .env.example .env
 | --- | --- |
 | `APP_ENV` | 运行环境，本机用 `local` |
 | `DATA_DIR` | 数据和上传目录，默认 `./data` |
-| `PUBLIC_BASE_URL` | 对外访问根地址 |
+| `PUBLIC_BASE_URL` | 对外访问根地址。模板默认 `http://127.0.0.1:3399`。部署时自行填写 |
 | `MAX_UPLOAD_BYTES` | 上传大小上限，默认 10 MiB |
 | `ANALYZE_IMAGE_MAX_EDGE` | 分析图长边像素 |
 | `ANALYZE_IMAGE_MAX_BYTES` | 分析图处理后大小上限 |
@@ -71,7 +71,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-编辑 `.env`，填入 `DEEPSEEK_API_KEY`、`DAILY_ANALYZE_LIMIT` 和 `WECHAT_APP_SECRET`。本机调试如果不用线上地址，把 `PUBLIC_BASE_URL` 改成实际可访问的后端根地址。
+编辑 `.env`，填入 `DEEPSEEK_API_KEY`、`DAILY_ANALYZE_LIMIT` 和 `WECHAT_APP_SECRET`。`PUBLIC_BASE_URL` 部署时自行填写；本机可用模板里的 `http://127.0.0.1:3399`。
 
 真机调试需要监听所有网卡：
 
@@ -82,13 +82,13 @@ uvicorn app.main:app --host 0.0.0.0 --port 3399
 
 本机健康检查：`GET http://127.0.0.1:3399/api/v1/health`，成功时返回 `{"ok": true}`。
 
-真机上的 `127.0.0.1` 是手机自己。真机必须和电脑在同一 Wi-Fi，请求地址写成电脑局域网 IP，不能写 `127.0.0.1`。电脑换网络后，同时改 `miniprogram/utils/config.js` 和 `.env` 里的 `PUBLIC_BASE_URL`。
+真机上的 `127.0.0.1` 是手机自己。真机必须和电脑在同一 Wi-Fi，请求地址写成电脑局域网 IP，不能写 `127.0.0.1`。电脑换网络后，同时改本机 `miniprogram/utils/config.local.js` 和 `.env` 里的 `PUBLIC_BASE_URL`。局域网地址部署时自行填写，不要写进仓库。
 
 ## 部署
 
 部署时使用单 worker，不要加 `--workers`。分析并发和排队计数在进程内维护，多进程会各算一份，上限会失效。当前使用 SQLite，不要换成其他数据库。
 
-线上把 `PUBLIC_BASE_URL` 设为实际对外访问根地址，并在服务器环境中配置 `DEEPSEEK_API_KEY`、`WECHAT_APP_SECRET` 和 `DAILY_ANALYZE_LIMIT`。
+线上把 `PUBLIC_BASE_URL` 和小程序请求地址部署时自行填写，并在服务器环境中配置 `DEEPSEEK_API_KEY`、`WECHAT_APP_SECRET` 和 `DAILY_ANALYZE_LIMIT`。
 
 ## 接口
 
@@ -111,7 +111,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 3399
 
 ## 导入小程序
 
-1. 确认后端已启动，或线上健康检查可用。小程序请求地址写在 `miniprogram/utils/config.js`。
+1. 确认后端已启动，或线上健康检查可用。仓库里的 `miniprogram/utils/config.js` 默认请求 `http://127.0.0.1:3399`。本机或部署地址写在不入库的 `miniprogram/utils/config.local.js`，可复制 `config.local.example.js` 后自行填写。
 2. 打开微信开发者工具。
 3. 导入项目，目录选本仓库的 `miniprogram`。
 4. AppID 使用 `your-wechat-app-id`，已写在 `miniprogram/project.config.json`。

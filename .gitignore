@@ -1,4 +1,5 @@
 .env
+miniprogram/utils/config.local.js
 .venv/
 venv/
 __pycache__/

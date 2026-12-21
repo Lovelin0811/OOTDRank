@@ -1,12 +1,12 @@
 # OOTDRank 上生产前代码检查
 
-检查时间：2026-12-21 18:53–19:10（北京时间）。范围：后端 `app/`、小程序 `miniprogram/`。只读，未改业务代码，未打印密钥。目标部署：阿里云 ECS，对外地址 `https://example.invalid/ootd`。
+检查时间：2026-12-21 18:53–19:10（北京时间）。范围：后端 `app/`、小程序 `miniprogram/`。只读，未改业务代码，未打印密钥。目标部署：阿里云 ECS，对外地址 `部署时自行填写的 HTTPS 地址`。
 
 本次对线上做了只读探测：健康检查、未登录接口、伪造短时图片地址、超大上传、TLS、以及公网 `3399` 端口。没有登录生产环境，因此看不到生产环境返回的 `imageUrl` 主机名。微信公众平台里的合法域名也无法从代码或公网接口核对。
 
 ## 结论
 
-小程序请求根地址已写成 `https://example.invalid/ootd`，线上该前缀的健康检查、登录、上传鉴权、超限拒绝都能对上。密钥没有写进小程序。开发登录接口当前不存在。
+小程序请求根地址已写成 `部署时自行填写的 HTTPS 地址`，线上该前缀的健康检查、登录、上传鉴权、超限拒绝都能对上。密钥没有写进小程序。开发登录接口当前不存在。
 
 上生产前仍有几件必须先处理的事：服务器上的 `PUBLIC_BASE_URL` 必须改成带 `/ootd` 的 HTTPS 地址；进程保持单 worker；短时图片地址仍然不校验登录；小程序正式环境失败提示仍是本机联调文案；微信后台要配好 `request` 和 `uploadFile` 合法域名，并关闭调试校验后再测。
 
@@ -16,26 +16,26 @@
 
 | 检查 | 结果 |
 | --- | --- |
-| `GET https://example.invalid/ootd/api/v1/health` | 200，`{"ok":true}`，经 nginx/1.20.1 |
-| `GET http://example.invalid/ootd/api/v1/health` | 先 301 到 HTTPS，再 200 |
-| TLS | TLS 1.3，证书域名 `example.invalid`，Let’s Encrypt，到期 2027-02-03 09:40（北京时间） |
-| `GET https://example.invalid/api/v1/health`（无 `/ootd`） | 502。小程序当前走 `/ootd`，这条不影响现有前端 |
+| `GET 部署时自行填写的 HTTPS 地址/api/v1/health` | 200，`{"ok":true}`，经 nginx/1.20.1 |
+| `GET 部署时自行填写的 HTTP 地址/api/v1/health` | 先 301 到 HTTPS，再 200 |
+| TLS | TLS 1.3，证书域名 `部署域名`，Let’s Encrypt，到期 2027-02-03 09:40（北京时间） |
+| `GET 部署时自行填写的 HTTPS 地址/api/v1/health`（无 `/ootd`） | 502。小程序当前走 `/ootd`，这条不影响现有前端 |
 | 未登录 `POST /ootd/api/v1/uploads`、`POST /ootd/api/v1/tasks`、`GET /ootd/api/v1/tasks/{id}` | 401，`请先登录` |
 | `POST /ootd/api/v1/auth/login`，无效 `code` | 401，`微信登录凭证无效，请重试`。说明生产已配置微信登录，且错误正文不含密钥 |
 | `GET /ootd/api/v1/files/not-a-real-ticket`，无登录头 | 404，`图片不存在或已过期`，不是 401 |
 | 向 `/ootd/api/v1/uploads` 发送 11 MiB 正文 | 413，JSON `图片超过大小上限，请重选`。说明反代后路径仍是 `/api/v1/uploads`，上传大小中间件生效 |
 | `GET /ootd/docs` | 404 |
 | `GET /ootd/openapi.json` | 200，接口结构可被公开读取 |
-| 公网 `example.invalid:3399` | TCP 能连上，HTTP 请求被对端断开，没有返回 OOTD 接口正文 |
+| 公网 `部署域名:3399` | TCP 能连上，HTTP 请求被对端断开，没有返回 OOTD 接口正文 |
 | 响应头 | 无 `Access-Control-Allow-Origin`，无 `Strict-Transport-Security` |
 
-本机 `.env` 只核对了非密钥项：`APP_ENV=local`，`PUBLIC_BASE_URL=http://127.0.0.1:3399`，`DAILY_ANALYZE_LIMIT=20`。DeepSeek 密钥和微信 AppSecret 显示为已配置，内容未读取、未写入本文。
+本机 `.env` 只核对了非密钥项：`APP_ENV=local`，`PUBLIC_BASE_URL=http://本机局域网地址:3399`，`DAILY_ANALYZE_LIMIT=20`。DeepSeek 密钥和微信 AppSecret 显示为已配置，内容未读取、未写入本文。
 
 ## 高
 
 ### 1. 短时图片地址的主机名取决于 `PUBLIC_BASE_URL`，代码默认值和本机配置都还是局域网 HTTP
 
-现象：上传和查询任务都会返回 `imageUrl`，格式是 `{PUBLIC_BASE_URL}/api/v1/files/{ticket}`。`app/config.py` 的默认值、`.env.example`、以及当前本机 `.env` 都是 `http://127.0.0.1:3399`，没有 `/ootd`，也不是 HTTPS。结果页在本地预览路径为空时，会把这个地址填进 `<image src>`。正式小程序不能打开 HTTP 或 IP 图片地址。本次没有登录生产，因此不能确认 ECS 上的实际值。若 ECS 仍用这个默认值或本机 `.env`，接口主流程可能还能走通，回看图片会失败。
+现象：上传和查询任务都会返回 `imageUrl`，格式是 `{PUBLIC_BASE_URL}/api/v1/files/{ticket}`。`app/config.py` 的默认值、`.env.example`、以及当前本机 `.env` 都是 `http://本机局域网地址:3399`，没有 `/ootd`，也不是 HTTPS。结果页在本地预览路径为空时，会把这个地址填进 `<image src>`。正式小程序不能打开 HTTP 或 IP 图片地址。本次没有登录生产，因此不能确认 ECS 上的实际值。若 ECS 仍用这个默认值或本机 `.env`，接口主流程可能还能走通，回看图片会失败。
 
 文件：
 
@@ -44,7 +44,7 @@
 - `/Users/sunlin/Documents/workspace/OOTDRank/.env.example`
 - `/Users/sunlin/Documents/workspace/OOTDRank/miniprogram/pages/result/result.js`
 
-建议：ECS 环境把 `PUBLIC_BASE_URL` 设为 `https://example.invalid/ootd`。上线后登录一次，确认返回的 `imageUrl` 以该前缀开头，并且浏览器能打开这张图。不要把本机 `.env` 原样拷到服务器。
+建议：ECS 环境把 `PUBLIC_BASE_URL` 设为 `部署时自行填写的 HTTPS 地址`。上线后登录一次，确认返回的 `imageUrl` 以该前缀开头，并且浏览器能打开这张图。不要把本机 `.env` 原样拷到服务器。
 
 ### 2. 多 worker 时，进程内信号量、去重集合和启动清理都会失效
 
@@ -145,7 +145,7 @@
 
 ### 10. 接口结构可被公开读取，应用日志几乎看不到失败原因
 
-现象：`docs` 和 `redoc` 已关闭，但 `openapi_url` 仍是默认值。线上 `GET https://example.invalid/ootd/openapi.json` 返回 200，标题仍是 `OOTDRank local backend`。应用日志不写密钥、不写 token、不写图片内容，这一点符合设计。未处理异常只记录异常类型，不记录路径和堆栈，线上排障会比较困难。uvicorn 和 nginx 的访问日志会带上 `/api/v1/files/{ticket}`，票据在有效期内相当于取图凭证。代码里的微信请求把 AppSecret 放在查询串中，当前日志没有打印该 URL。
+现象：`docs` 和 `redoc` 已关闭，但 `openapi_url` 仍是默认值。线上 `GET 部署时自行填写的 HTTPS 地址/openapi.json` 返回 200，标题仍是 `OOTDRank local backend`。应用日志不写密钥、不写 token、不写图片内容，这一点符合设计。未处理异常只记录异常类型，不记录路径和堆栈，线上排障会比较困难。uvicorn 和 nginx 的访问日志会带上 `/api/v1/files/{ticket}`，票据在有效期内相当于取图凭证。代码里的微信请求把 AppSecret 放在查询串中，当前日志没有打印该 URL。
 
 文件：
 
@@ -157,7 +157,7 @@
 
 ### 11. 小程序合法域名和隐私配置无法从仓库确认
 
-现象：正式版会校验合法域名。当前前端使用 `wx.request`、`wx.uploadFile`，请求主机是 `example.invalid`。`project.config.json` 和 `project.private.config.json` 里 `urlCheck` 为 `false`，只影响开发者工具，正式版仍会校验。`app.json` 没有相机权限说明，也没有隐私相关字段。代码会处理用户拒绝授权和隐私失败，但公众平台是否已配置 `request`、`uploadFile` 合法域名，以及用户隐私保护指引，这次看不到。结果页在缺少本地路径时会加载网络图片；该图片必须是 HTTPS。社区对 `<image>` 是否强制 downloadFile 域名说法不一，稳妥做法是把同一域名配进 downloadFile。
+现象：正式版会校验合法域名。当前前端使用 `wx.request`、`wx.uploadFile`，请求主机是 `部署域名`。`project.config.json` 和 `project.private.config.json` 里 `urlCheck` 为 `false`，只影响开发者工具，正式版仍会校验。`app.json` 没有相机权限说明，也没有隐私相关字段。代码会处理用户拒绝授权和隐私失败，但公众平台是否已配置 `request`、`uploadFile` 合法域名，以及用户隐私保护指引，这次看不到。结果页在缺少本地路径时会加载网络图片；该图片必须是 HTTPS。社区对 `<image>` 是否强制 downloadFile 域名说法不一，稳妥做法是把同一域名配进 downloadFile。
 
 文件：
 
@@ -167,7 +167,7 @@
 - `/Users/sunlin/Documents/workspace/OOTDRank/miniprogram/app.json`
 - `/Users/sunlin/Documents/workspace/OOTDRank/miniprogram/pages/index/index.js`
 
-建议：在微信公众平台把 `https://example.invalid` 配进 request、uploadFile，并视真机图片加载情况配置 downloadFile。补齐隐私保护指引，写明照片会上传到自有服务器并交给模型服务商做本次分析。用正式版或关闭调试的体验版，在 iOS 和 Android 上各走一遍登录、选图、上传、出结果。
+建议：在微信公众平台把 `部署时自行填写的 HTTPS 地址` 配进 request、uploadFile，并视真机图片加载情况配置 downloadFile。补齐隐私保护指引，写明照片会上传到自有服务器并交给模型服务商做本次分析。用正式版或关闭调试的体验版，在 iOS 和 Android 上各走一遍登录、选图、上传、出结果。
 
 ### 12. 分析等待上限可能短于实际排队时间
 
@@ -246,7 +246,7 @@
 
 ## 这次看过、没有发现问题的部分
 
-- 小程序 `API_BASE` 为 `https://example.invalid/ootd`，接口路径为 `/api/v1/...`，与线上 `/ootd/api/v1/...` 一致。
+- 小程序 `API_BASE` 为 `部署时自行填写的 HTTPS 地址`，接口路径为 `/api/v1/...`，与线上 `/ootd/api/v1/...` 一致。
 - 小程序源码中没有 AppSecret、DeepSeek 密钥或 `session_key`。
 - 登录成功只返回后端 `token`、`expiresIn`、`userId`。服务端保存 token 哈希，不保存明文 token。
 - 上传、提交分析、查询任务都要求 `Authorization: Bearer`。线上未登录调用返回 401。
@@ -259,11 +259,11 @@
 
 ## 上线前建议核对的清单
 
-1. ECS 上 `PUBLIC_BASE_URL=https://example.invalid/ootd`，`APP_ENV` 不要保持本机局域网配置。
+1. ECS 上 `PUBLIC_BASE_URL=部署时自行填写的 HTTPS 地址`，`APP_ENV` 不要保持本机局域网配置。
 2. 单 worker，监听 `127.0.0.1`，不要设置 `WEB_CONCURRENCY>1`。
 3. 确认生产已配置 `DEEPSEEK_API_KEY`、`WECHAT_APP_SECRET`、`DAILY_ANALYZE_LIMIT`，且环境文件权限收紧。本文不记录这些值。
 4. 登录后核对 `imageUrl` 主机和路径，并确认过期后不能再取图。
-5. 微信后台配置 `example.invalid` 的 request、uploadFile 合法域名，关闭调试后真机复测。
+5. 微信后台配置 `部署域名` 的 request、uploadFile 合法域名，关闭调试后真机复测。
 6. 改掉小程序里的本机联调失败文案。
 7. 明确短时图片地址的访问策略，以及 `rejected` 是否扣次。
 8. 给数据目录做持久化和备份，并观察磁盘。

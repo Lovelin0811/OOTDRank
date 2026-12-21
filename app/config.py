@@ -76,7 +76,7 @@ def load_settings() -> Settings:
     return Settings(
         app_env=os.getenv("APP_ENV", "local"),
         data_dir=data_dir,
-        public_base_url=os.getenv("PUBLIC_BASE_URL", "https://example.invalid/ootd").rstrip("/"),
+        public_base_url=os.getenv("PUBLIC_BASE_URL", "http://127.0.0.1:3399").rstrip("/"),
         max_upload_bytes=_int("MAX_UPLOAD_BYTES", 10 * 1024 * 1024),
         analyze_image_max_edge=_int("ANALYZE_IMAGE_MAX_EDGE", 1600),
         analyze_image_max_bytes=_int("ANALYZE_IMAGE_MAX_BYTES", 2 * 1024 * 1024),
