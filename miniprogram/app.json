@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/confirm/confirm",
+    "pages/result/result"
+  ],
+  "window": {
+    "navigationBarTitleText": "OOTD 穿搭评分",
+    "navigationBarBackgroundColor": "#EFE6DA",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#EFE6DA",
+    "backgroundTextStyle": "dark"
+  },
+  "networkTimeout": {
+    "request": 20000,
+    "uploadFile": 60000,
+    "downloadFile": 20000
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

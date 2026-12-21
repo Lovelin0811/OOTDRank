@@ -1,0 +1,94 @@
+<view class="page-shell">
+  <view class="ambient">
+    <view class="orb orb-a"></view>
+    <view class="orb orb-b"></view>
+    <view class="orb orb-c"></view>
+  </view>
+
+  <view class="content">
+    <view class="glass photo-card" wx:if="{{photoPath}}">
+      <image class="preview" src="{{photoPath}}" mode="aspectFit"></image>
+    </view>
+
+    <view class="glass glass-strong glass-pad wait" wx:if="{{phase === 'waiting'}}">
+      <view class="ai-badge">AI生成</view>
+      <view class="wait-title">正在分析这套穿搭</view>
+      <view class="hint">{{waitText}}</view>
+      <view class="hint stay">请留在当前页。切到后台可能导致查询中断。</view>
+      <view class="pulse"></view>
+    </view>
+
+    <view wx:if="{{phase === 'succeeded'}}">
+      <view class="glass glass-strong glass-pad score-card">
+        <view class="score-head">
+          <view class="ai-badge" wx:if="{{aiGenerated}}">AI生成</view>
+          <view class="score-tag">AI 参考分</view>
+        </view>
+        <view class="score-num">{{score}}</view>
+        <view class="score-label">{{scoreLabel}}</view>
+        <view class="summary">{{summary}}</view>
+        <view class="meta" wx:if="{{occasion || confidenceText || createdAt}}">
+          <text wx:if="{{occasion}}">场合 {{occasion}}</text>
+          <text wx:if="{{confidenceText}}"> · 把握 {{confidenceText}}</text>
+          <text wx:if="{{createdAt}}"> · {{createdAt}}</text>
+        </view>
+        <view class="banner banner-warn inner" wx:if="{{confidence === 'low'}}">把握偏低，分数仅供参考。</view>
+      </view>
+
+      <view class="glass glass-pad block">
+        <view class="section-label">分项</view>
+        <view class="dim" wx:for="{{dimensions}}" wx:key="key">
+          <view class="dim-head">
+            <text class="dim-name">{{item.name}}</text>
+            <text class="dim-score">{{item.score}}</text>
+          </view>
+          <view class="bar">
+            <view class="bar-fill" style="width: {{item.score}}%;"></view>
+          </view>
+          <view class="dim-comment">{{item.comment}}</view>
+        </view>
+      </view>
+
+      <view class="glass glass-pad block" wx:if="{{outfitItems.length}}">
+        <view class="section-label">看到的单品</view>
+        <view class="item-row" wx:for="{{outfitItems}}" wx:key="index">
+          <text class="item-cat">{{item.category}}</text>
+          <text class="item-desc">{{item.description}}</text>
+          <text class="item-vis" wx:if="{{!item.visible}}">看不清</text>
+        </view>
+      </view>
+
+      <view class="glass glass-pad block" wx:if="{{highlights.length}}">
+        <view class="section-label">亮点</view>
+        <view class="bullet" wx:for="{{highlights}}" wx:key="index">{{item}}</view>
+      </view>
+
+      <view class="glass glass-pad block" wx:if="{{suggestions.length}}">
+        <view class="section-label">建议</view>
+        <view class="sug" wx:for="{{suggestions}}" wx:key="index">
+          <view class="sug-title">{{item.title}}</view>
+          <view class="sug-detail">{{item.detail}}</view>
+        </view>
+      </view>
+
+      <view class="disclaimer">{{disclaimer}}</view>
+    </view>
+
+    <view class="glass glass-strong glass-pad fail" wx:if="{{phase === 'failed'}}">
+      <view class="fail-kicker">{{failTitle}}</view>
+      <view class="fail-title">{{errorMessage}}</view>
+      <view class="hint" wx:if="{{failHint}}">{{failHint}}</view>
+    </view>
+
+    <view class="actions" wx:if="{{phase !== 'waiting'}}">
+      <button
+        class="btn btn-ghost"
+        hover-class="btn-hover"
+        bindtap="onRetry"
+        wx:if="{{canRetry}}"
+        disabled="{{retrying}}"
+      >再分析一次</button>
+      <button class="btn btn-primary" hover-class="btn-hover" bindtap="onAgain">再选一张</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,52 @@
+.hero {
+  margin-top: 12rpx;
+}
+
+.tips {
+  margin-top: 24rpx;
+}
+
+.section-label {
+  font-size: 26rpx;
+  font-weight: 650;
+  color: #3a2f28;
+  margin-bottom: 12rpx;
+}
+
+.tip-row {
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #5d5148;
+}
+
+.actions {
+  margin-top: 36rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.btn-card {
+  padding: 12rpx;
+}
+
+.btn-card .btn {
+  width: 100%;
+}
+
+.footer-note {
+  margin-top: 36rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #7a6b60;
+  text-align: center;
+}
+
+button.btn {
+  margin: 0;
+  line-height: 92rpx;
+}
+
+button.btn::after {
+  border: none;
+}

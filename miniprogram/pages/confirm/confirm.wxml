@@ -1,0 +1,34 @@
+<view class="page-shell">
+  <view class="ambient">
+    <view class="orb orb-a"></view>
+    <view class="orb orb-b"></view>
+    <view class="orb orb-c"></view>
+  </view>
+
+  <view class="content">
+    <view class="glass photo-card">
+      <image class="preview" src="{{photoPath}}" mode="aspectFit" wx:if="{{photoPath}}"></image>
+      <view class="empty" wx:else>还没有照片</view>
+    </view>
+
+    <view class="glass glass-pad note">
+      <view class="section-label">确认是今天这套</view>
+      <view class="hint">尽量全身、光线正常、不要过度美颜。确认后开始上传并分析。</view>
+    </view>
+
+    <view class="banner banner-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+
+    <view class="glass glass-pad progress" wx:if="{{busy}}">
+      <view class="progress-title">{{statusText}}</view>
+      <view class="bar">
+        <view class="bar-fill" style="width: {{progress}}%;"></view>
+      </view>
+      <view class="hint">请留在当前页，上传完成前不要切走。</view>
+    </view>
+
+    <view class="actions">
+      <button class="btn btn-ghost" hover-class="btn-hover" bindtap="onReselect" disabled="{{busy}}">重选</button>
+      <button class="btn btn-primary" hover-class="btn-hover" bindtap="onStart" disabled="{{busy || !photoPath}}">开始分析</button>
+    </view>
+  </view>
+</view>

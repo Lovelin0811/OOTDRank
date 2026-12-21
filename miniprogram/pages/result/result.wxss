@@ -1,0 +1,195 @@
+.photo-card {
+  margin-top: 8rpx;
+  padding: 16rpx;
+}
+
+.preview {
+  width: 100%;
+  height: 420rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.wait,
+.score-card,
+.fail,
+.block {
+  margin-top: 24rpx;
+}
+
+.wait-title,
+.fail-title {
+  margin-top: 16rpx;
+  font-size: 40rpx;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.stay {
+  margin-top: 12rpx;
+}
+
+.pulse {
+  margin-top: 28rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, rgba(201, 132, 90, 0.2), rgba(201, 132, 90, 0.85), rgba(201, 132, 90, 0.2));
+  background-size: 200% 100%;
+  animation: slide 1.4s linear infinite;
+}
+
+@keyframes slide {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.score-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.score-tag {
+  font-size: 22rpx;
+  color: #6a5c52;
+}
+
+.score-num {
+  margin-top: 12rpx;
+  font-size: 120rpx;
+  line-height: 1;
+  font-weight: 700;
+  color: #2a211b;
+}
+
+.score-label {
+  margin-top: 8rpx;
+  font-size: 32rpx;
+  font-weight: 650;
+}
+
+.summary {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  line-height: 1.65;
+  color: #4d433c;
+}
+
+.meta {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #6a5c52;
+}
+
+.inner {
+  margin-top: 16rpx;
+}
+
+.section-label {
+  font-size: 28rpx;
+  font-weight: 650;
+  margin-bottom: 16rpx;
+}
+
+.dim + .dim {
+  margin-top: 22rpx;
+}
+
+.dim-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 28rpx;
+}
+
+.dim-name {
+  font-weight: 650;
+}
+
+.dim-score {
+  color: #3a2f28;
+}
+
+.bar {
+  margin-top: 10rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #d7a07a, #8a5a3c);
+}
+
+.dim-comment {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.55;
+  color: #5d5148;
+}
+
+.item-row,
+.bullet,
+.sug {
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #4d433c;
+}
+
+.item-row + .item-row,
+.bullet + .bullet,
+.sug + .sug {
+  margin-top: 12rpx;
+}
+
+.item-cat {
+  font-weight: 650;
+  margin-right: 12rpx;
+}
+
+.item-vis {
+  margin-left: 12rpx;
+  color: #8a5a3c;
+}
+
+.sug-title {
+  font-weight: 650;
+}
+
+.sug-detail {
+  margin-top: 4rpx;
+}
+
+.fail-kicker {
+  font-size: 24rpx;
+  color: #7a3e22;
+}
+
+.disclaimer {
+  margin-top: 24rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #7a6b60;
+  text-align: center;
+}
+
+.actions {
+  margin-top: 32rpx;
+  display: flex;
+  gap: 20rpx;
+}
+
+.actions .btn {
+  flex: 1;
+}
+
+button.btn {
+  margin: 0;
+  line-height: 92rpx;
+}
+
+button.btn::after {
+  border: none;
+}

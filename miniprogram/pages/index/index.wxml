@@ -1,0 +1,36 @@
+<view class="page-shell">
+  <view class="ambient">
+    <view class="orb orb-a"></view>
+    <view class="orb orb-b"></view>
+    <view class="orb orb-c"></view>
+  </view>
+
+  <view class="content">
+    <view class="glass glass-strong glass-pad hero">
+      <view class="kicker">今日穿搭</view>
+      <view class="title">拍一张，看参考分</view>
+      <view class="subtitle">选一张当天穿搭照。结果会给出总分、分项和建议，并标明 AI生成。</view>
+    </view>
+
+    <view class="glass glass-pad tips">
+      <view class="section-label">拍摄提示</view>
+      <view class="tip-row">尽量全身入镜，光线正常。</view>
+      <view class="tip-row">少用重度美颜，颜色才接近真实。</view>
+      <view class="tip-row">一次只分析一张图。</view>
+    </view>
+
+    <view class="banner banner-error" wx:if="{{healthError}}">{{healthError}}</view>
+    <view class="banner banner-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+
+    <view class="actions">
+      <view class="glass btn-card">
+        <button class="btn btn-primary" hover-class="btn-hover" bindtap="onTakePhoto">拍照</button>
+      </view>
+      <view class="glass btn-card">
+        <button class="btn btn-ghost" hover-class="btn-hover" bindtap="onPickAlbum">从相册选择</button>
+      </view>
+    </view>
+
+    <view class="footer-note">评分由模型根据照片生成，仅供穿搭参考。页面结果标注 AI生成。</view>
+  </view>
+</view>
