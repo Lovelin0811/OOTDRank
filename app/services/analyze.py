@@ -11,6 +11,7 @@ from app.errors import ApiError
 from app.services.deepseek import DeepSeekError, analyze_image
 from app.services.quota import refund_task_quota
 from app.services.storage import read_bytes
+from app.services.user_model import ModelEndpoint
 from app.services.validate import ModelResultError, parse_model_json, validate_model_result
 from app.timeutil import isoformat
 
@@ -19,6 +20,7 @@ logger = logging.getLogger("ootd.analyze")
 USER_FAILED = "分析失败，请稍后重试"
 USER_UNDETERMINED = "照片里看不清穿搭，请尽量全身、光线正常后重拍"
 USER_REJECTED = "这张图片暂时无法分析"
+USER_MODEL_AUTH = "自己配置的模型密钥无效，请到设置模型里检查"
 
 _semaphore: asyncio.Semaphore | None = None
 _running: set[str] = set()
@@ -77,11 +79,11 @@ def _load_task_image(task_id: str) -> bytes:
     return read_bytes(row["rel_path"])
 
 
-async def _call_once(jpeg: bytes):
-    return await analyze_image(jpeg)
+async def _call_once(jpeg: bytes, endpoint: ModelEndpoint | None):
+    return await analyze_image(jpeg, endpoint)
 
 
-async def run_task(task_id: str) -> None:
+async def run_task(task_id: str, endpoint: ModelEndpoint | None = None) -> None:
     if task_id in _running:
         return
     _running.add(task_id)
@@ -95,7 +97,7 @@ async def run_task(task_id: str) -> None:
                 attempt += 1
                 _update_task(task_id, attempt_count=attempt)
                 try:
-                    result = await _call_once(jpeg)
+                    result = await _call_once(jpeg, endpoint)
                 except DeepSeekError as exc:
                     last_kind = exc.kind
                     logger.info("task %s model error kind=%s attempt=%s", task_id, exc.kind, attempt)
@@ -104,6 +106,9 @@ async def run_task(task_id: str) -> None:
                         continue
                     if exc.retryable and attempt == 1:
                         continue
+                    if endpoint is not None and exc.kind == "auth":
+                        _finish(task_id, "failed", error_message=USER_MODEL_AUTH, result_json=None)
+                        return
                     _finish_failed(task_id)
                     return
 
@@ -171,7 +176,7 @@ def _finish(
         refund_task_quota(task_id)
 
 
-def schedule_task(task_id: str) -> None:
-    task = asyncio.create_task(run_task(task_id))
+def schedule_task(task_id: str, endpoint: ModelEndpoint | None = None) -> None:
+    task = asyncio.create_task(run_task(task_id, endpoint))
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)

@@ -9,7 +9,7 @@
     <view class="glass glass-strong glass-pad hero">
       <view class="kicker">今日穿搭</view>
       <view class="title">拍一张，看参考分</view>
-      <view class="subtitle">选一张当天穿搭照。结果会给出总分、分项和建议，并标明 AI生成。</view>
+      <view class="subtitle">选一张当天穿搭照。结果会给出总分、分项和建议。未配置模型时，效果可能打折扣。</view>
     </view>
 
     <view class="glass glass-pad tips">
@@ -21,6 +21,8 @@
 
     <view class="banner banner-error" wx:if="{{healthError}}">{{healthError}}</view>
     <view class="banner banner-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+    <view class="banner banner-warn" wx:if="{{!modelConfigured}}">当前未配置自己的模型，将使用服务器上的模型，效果可能打折扣。</view>
+    <view class="banner banner-ok" wx:if="{{modelConfigured}}">已配置自己的模型，分析会走这套接口。</view>
 
     <view class="actions">
       <view class="glass btn-card">
@@ -31,6 +33,12 @@
       </view>
     </view>
 
-    <view class="footer-note">评分由模型根据照片生成，仅供穿搭参考。页面结果标注 AI生成。</view>
+    <view class="footer-note">评分由模型根据照片生成，仅供穿搭参考。</view>
+
+    <view class="settings-entry">
+      <view class="glass btn-card">
+        <button class="btn btn-ghost" hover-class="btn-hover" bindtap="onOpenSettings">设置模型</button>
+      </view>
+    </view>
   </view>
 </view>

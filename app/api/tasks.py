@@ -14,6 +14,7 @@ from app.services.analyze import schedule_task
 from app.services.auth import require_user
 from app.services.quota import ensure_quota_available, increment_quota
 from app.services.storage import image_url_for
+from app.services.user_model import ModelEndpoint, parse_user_model
 from app.timeutil import isoformat
 
 router = APIRouter()
@@ -33,7 +34,6 @@ def _task_payload(row, *, include_result: bool) -> dict:
         "uploadId": row["upload_id"],
         "imageUrl": image_url_for(row["upload_id"]),
         "createdAt": row["created_at"],
-        "aiGenerated": True,
         "errorMessage": row["error_message"],
     }
     if include_result and row["status"] == "succeeded" and row["result_json"]:
@@ -88,7 +88,10 @@ async def create_task(body: TaskCreateRequest, user_id: str = Depends(require_us
     if existing is not None and existing["status"] in ("queued", "analyzing"):
         return JSONResponse(status_code=200, content=_task_payload(existing, include_result=False))
 
-    if not settings.has_deepseek_key():
+    endpoint: ModelEndpoint | None = None
+    if body.modelApi is not None:
+        endpoint = parse_user_model(body.modelApi.baseUrl, body.modelApi.apiKey, body.modelApi.model)
+    elif not settings.has_deepseek_key():
         raise ApiError(503, "未配置模型密钥，无法开始分析")
 
     with db_session() as conn:
@@ -123,13 +126,12 @@ async def create_task(body: TaskCreateRequest, user_id: str = Depends(require_us
                 (quota_day, task_id),
             )
 
-    schedule_task(task_id)
+    schedule_task(task_id, endpoint)
     payload = {
         "taskId": task_id,
         "status": "queued",
         "uploadId": body.uploadId,
         "createdAt": created_at,
-        "aiGenerated": True,
     }
     return JSONResponse(status_code=202, content=payload)
 

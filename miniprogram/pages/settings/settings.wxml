@@ -1,0 +1,63 @@
+<view class="page-shell">
+  <view class="ambient">
+    <view class="orb orb-a"></view>
+    <view class="orb orb-b"></view>
+    <view class="orb orb-c"></view>
+  </view>
+
+  <view class="content">
+    <view class="glass glass-strong glass-pad intro">
+      <view class="kicker">本机保存</view>
+      <view class="title">设置模型</view>
+      <view class="subtitle">填写兼容常见对话接口的地址、密钥和模型名。密钥只存在这台手机上，提交分析时再交给后端，后端不会写入数据库或日志。</view>
+    </view>
+
+    <view class="glass glass-pad form">
+      <view class="field">
+        <view class="label">接口地址</view>
+        <input
+          class="input"
+          value="{{baseUrl}}"
+          placeholder="https://api.example.com"
+          bindinput="onBaseUrl"
+        />
+        <view class="hint">填到主机或版本前缀即可，例如带 /v1。不要把完整补全路径也写进去。</view>
+      </view>
+
+      <view class="field">
+        <view class="label">模型名</view>
+        <input
+          class="input"
+          value="{{model}}"
+          placeholder="填写模型名"
+          bindinput="onModel"
+        />
+      </view>
+
+      <view class="field">
+        <view class="label">接口密钥</view>
+        <input
+          class="input"
+          password
+          value="{{apiKey}}"
+          placeholder="{{keySaved ? '已保存，留空则保持原密钥' : '粘贴接口密钥'}}"
+          bindinput="onApiKey"
+        />
+      </view>
+    </view>
+
+    <view class="banner banner-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+    <view class="banner banner-ok" wx:if="{{okMessage}}">{{okMessage}}</view>
+    <view class="banner banner-warn" wx:if="{{configured && !okMessage && !errorMessage}}">当前已配置自己的模型，分析会走这套接口。</view>
+    <view class="banner banner-warn" wx:if="{{!configured && !okMessage && !errorMessage}}">尚未配置。分析会走服务器上的模型，效果可能打折扣。</view>
+
+    <view class="actions">
+      <view class="glass btn-card">
+        <button class="btn btn-primary" hover-class="btn-hover" bindtap="onSave">保存</button>
+      </view>
+      <view class="glass btn-card" wx:if="{{configured}}">
+        <button class="btn btn-ghost" hover-class="btn-hover" bindtap="onClear">清除配置，改用默认模型</button>
+      </view>
+    </view>
+  </view>
+</view>

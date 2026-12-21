@@ -2,7 +2,8 @@
   "pages": [
     "pages/index/index",
     "pages/confirm/confirm",
-    "pages/result/result"
+    "pages/result/result",
+    "pages/settings/settings"
   ],
   "window": {
     "navigationBarTitleText": "OOTD 穿搭评分",

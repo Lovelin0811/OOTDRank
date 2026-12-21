@@ -1,4 +1,5 @@
 const { API_BASE } = require("./config");
+const { readUserModel } = require("./model");
 
 const TOKEN_KEY = "ootd_token";
 const TOKEN_EXPIRES_KEY = "ootd_token_expires_at";
@@ -184,11 +185,20 @@ function uploadPhoto(filePath) {
 }
 
 function createTask(uploadId) {
+  const data = { uploadId };
+  const userModel = readUserModel();
+  if (userModel) {
+    data.modelApi = {
+      baseUrl: userModel.baseUrl,
+      apiKey: userModel.apiKey,
+      model: userModel.model,
+    };
+  }
   return withAuth((token) =>
     requestJson({
       url: API_BASE + "/api/v1/tasks",
       method: "POST",
-      data: { uploadId },
+      data,
       timeout: 20000,
       header: {
         Authorization: "Bearer " + token,

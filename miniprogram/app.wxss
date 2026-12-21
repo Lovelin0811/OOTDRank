@@ -190,16 +190,3 @@ page {
   background: rgba(226, 240, 226, 0.62);
   border: 1rpx solid rgba(255, 255, 255, 0.7);
 }
-
-.ai-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 8rpx 18rpx;
-  border-radius: 999rpx;
-  font-size: 22rpx;
-  font-weight: 650;
-  letter-spacing: 1rpx;
-  color: #3d4a62;
-  background: rgba(232, 238, 248, 0.7);
-  border: 1rpx solid rgba(255, 255, 255, 0.85);
-}

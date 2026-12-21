@@ -56,7 +56,6 @@ Page({
     confidenceText: "",
     disclaimer: "",
     createdAt: "",
-    aiGenerated: true,
     failTitle: "",
     failHint: "",
     errorMessage: "",
@@ -154,7 +153,6 @@ Page({
         confidenceText: CONFIDENCE_TEXT[task.confidence] || "",
         disclaimer: task.disclaimer || "评分由模型根据照片生成，仅供穿搭参考。",
         createdAt: task.createdAt || "",
-        aiGenerated: task.aiGenerated === true,
         canRetry: false,
         retrying: false,
       });

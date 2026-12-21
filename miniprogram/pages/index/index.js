@@ -1,5 +1,6 @@
 const { checkHealth } = require("../../utils/api");
 const { MAX_UPLOAD_BYTES } = require("../../utils/config");
+const { isUserModelConfigured } = require("../../utils/model");
 
 function failText(err) {
   const msg = (err && err.errMsg) || "";
@@ -21,10 +22,16 @@ Page({
   data: {
     healthError: "",
     errorMessage: "",
+    modelConfigured: false,
   },
 
   onShow() {
     this.refreshHealth();
+    this.setData({ modelConfigured: isUserModelConfigured() });
+  },
+
+  onOpenSettings() {
+    wx.navigateTo({ url: "/pages/settings/settings" });
   },
 
   refreshHealth() {

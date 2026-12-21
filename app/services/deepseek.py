@@ -7,7 +7,9 @@ from dataclasses import dataclass
 import httpx
 
 from app.config import settings
+from app.errors import ApiError
 from app.schemas.model import SYSTEM_PROMPT, USER_PROMPT
+from app.services.user_model import ModelEndpoint, assert_user_endpoint_safe, server_endpoint
 
 logger = logging.getLogger("ootd.deepseek")
 
@@ -27,7 +29,7 @@ class DeepSeekResponse:
 
 
 def _classify_status(status_code: int) -> DeepSeekError:
-    if status_code == 401:
+    if status_code in {401, 403}:
         return DeepSeekError("auth", retryable=False)
     if status_code == 402:
         return DeepSeekError("balance", retryable=False)
@@ -50,13 +52,19 @@ def _looks_like_refusal(content: str, finish_reason: str | None, message: dict) 
     return any(marker in lowered for marker in markers) and len(content) < 400
 
 
-async def analyze_image(jpeg_bytes: bytes) -> DeepSeekResponse:
-    if not settings.has_deepseek_key():
+async def analyze_image(jpeg_bytes: bytes, endpoint: ModelEndpoint | None = None) -> DeepSeekResponse:
+    target = endpoint or server_endpoint()
+    if not target.api_key.strip():
         raise DeepSeekError("missing_key", retryable=False)
+    try:
+        assert_user_endpoint_safe(target)
+    except ApiError as exc:
+        logger.info("user model endpoint rejected")
+        raise DeepSeekError("invalid_request", retryable=False) from exc
 
     encoded = base64.b64encode(jpeg_bytes).decode("ascii")
     payload = {
-        "model": settings.deepseek_model,
+        "model": target.model,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {
@@ -75,13 +83,14 @@ async def analyze_image(jpeg_bytes: bytes) -> DeepSeekResponse:
         ],
         "response_format": {"type": "json_object"},
         "max_tokens": settings.deepseek_max_tokens,
-        "thinking": {"type": "disabled"},
     }
+    if target.include_thinking:
+        payload["thinking"] = {"type": "disabled"}
     headers = {
-        "Authorization": f"Bearer {settings.deepseek_api_key}",
+        "Authorization": f"Bearer {target.api_key}",
         "Content-Type": "application/json",
     }
-    url = f"{settings.deepseek_base_url}/chat/completions"
+    url = f"{target.base_url}/chat/completions"
     timeout = httpx.Timeout(settings.deepseek_timeout_seconds)
 
     try:

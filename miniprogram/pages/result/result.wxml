@@ -11,7 +11,6 @@
     </view>
 
     <view class="glass glass-strong glass-pad wait" wx:if="{{phase === 'waiting'}}">
-      <view class="ai-badge">AI生成</view>
       <view class="wait-title">正在分析这套穿搭</view>
       <view class="hint">{{waitText}}</view>
       <view class="hint stay">请留在当前页。切到后台可能导致查询中断。</view>
@@ -21,8 +20,7 @@
     <view wx:if="{{phase === 'succeeded'}}">
       <view class="glass glass-strong glass-pad score-card">
         <view class="score-head">
-          <view class="ai-badge" wx:if="{{aiGenerated}}">AI生成</view>
-          <view class="score-tag">AI 参考分</view>
+          <view class="score-tag">参考分</view>
         </view>
         <view class="score-num">{{score}}</view>
         <view class="score-label">{{scoreLabel}}</view>

@@ -2,7 +2,7 @@
 
 OOTDRank 给一张穿搭照片打分，并给出分项和建议。仓库里有本机 Python 后端，以及微信小程序前端。
 
-小程序负责微信登录、选图或拍照、预览、上传、等待分析和展示结果。上传、提交分析和查询结果都需要登录。健康检查和短时图片地址不要求登录。分析结果由模型生成，页面会标注「AI生成」。
+小程序负责微信登录、选图或拍照、预览、上传、等待分析和展示结果。上传、提交分析和查询结果都需要登录。健康检查和短时图片地址不要求登录。首页可以设置自己的模型。用户配置后，分析走自己的接口；未配置时效果可能打折扣。页面不再使用「AI生成」「AI 参考分」这类宣传字样。
 
 ## 目录
 
@@ -15,9 +15,10 @@ app/                 后端代码
   config.py          从环境变量读取配置
   main.py            FastAPI 入口
 miniprogram/         微信小程序
-  pages/             首页、确认页、结果页
+  pages/             首页、确认页、结果页、设置模型页
   utils/config.js    请求根地址
   utils/api.js       登录和接口调用
+  utils/model.js     本机保存用户自己的模型配置
 doc/                 设计和检查记录
 tests/fixtures/      测试用样图
 .env.example         配置模板，不含真实密钥
@@ -58,7 +59,7 @@ cp .env.example .env
 | `WECHAT_APP_SECRET` | 小程序密钥。模板里留空，只放后端环境，不要写进小程序 |
 | `TOKEN_TTL_SECONDS` | 登录态有效期，默认 2 小时 |
 
-没有 `DEEPSEEK_API_KEY` 时服务仍可启动，提交分析会明确失败。没有 `WECHAT_APP_SECRET` 时，登录接口会明确失败。
+没有 `DEEPSEEK_API_KEY` 时服务仍可启动。未配置自己模型的用户提交分析会明确失败；已配置自己模型的用户仍可分析。没有 `WECHAT_APP_SECRET` 时，登录接口会明确失败。
 
 ## 本机启动后端
 
@@ -97,7 +98,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 3399
 | GET | `/api/v1/health` | 健康检查，无需登录 |
 | POST | `/api/v1/auth/login` | 微信登录，JSON：`{"code":"<wx.login 凭证>"}` |
 | POST | `/api/v1/uploads` | 上传一张图，字段名 `file`，需登录 |
-| POST | `/api/v1/tasks` | 提交分析，JSON：`{"uploadId":"..."}`，需登录 |
+| POST | `/api/v1/tasks` | 提交分析，JSON：`{"uploadId":"..."}`，需登录。若用户已配置模型，可附带 `modelApi`（接口地址、密钥、模型名）；该密钥只用于本次调用，不入库、不写日志 |
 | GET | `/api/v1/tasks/{taskId}` | 查询任务状态和结果，需登录 |
 | GET | `/api/v1/files/{ticket}` | 短时取回分析用图 |
 
@@ -117,11 +118,18 @@ uvicorn app.main:app --host 0.0.0.0 --port 3399
 4. AppID 部署时自行填写。仓库里的 `miniprogram/project.config.json` 只保留占位；本机真实 AppID 写在不入库的 `miniprogram/project.private.config.json`。
 5. 编译后从首页进入：拍照或从相册选图，确认预览，开始分析，查看结果。
 
+首页底部可以进入「设置模型」，填写自己的接口地址、密钥和模型名。配置只存在手机本地。保存后，提交分析时小程序把这些信息带给后端，分析走用户自己的接口；后端只在这次任务的内存里使用，不写入数据库，也不写入日志。不要把用户密钥写进仓库、文档或小程序代码。
+
+未配置自己的模型时，分析继续走服务器环境里的模型，效果可能打折扣。首页和设置页都会提示这一点。
+
+首页、等待页和结果页不再显示「AI生成」「AI 参考分」这类宣传字样，结果页只展示参考分、分项和建议。
+
 页面：
 
-- `pages/index/index`：拍照或相册选图，拍摄提示，后端连通提示
+- `pages/index/index`：拍照或相册选图，拍摄提示，后端连通提示，底部进入设置模型
+- `pages/settings/settings`：填写并保存自己的模型接口地址、密钥和模型名
 - `pages/confirm/confirm`：预览、重选、压缩后上传并提交分析
-- `pages/result/result`：等待分析，展示总分、分项、建议，并标注「AI生成」
+- `pages/result/result`：等待分析，展示总分、分项、建议
 
 选图用 `wx.chooseMedia`，上传用 `wx.uploadFile`，字段名是 `file`。
 
