@@ -4,8 +4,6 @@ OOTDRank 给一张穿搭照片打分，并给出分项和建议。仓库里有�
 
 小程序负责微信登录、选图或拍照、预览、上传、等待分析和展示结果。上传、提交分析和查询结果都需要登录。健康检查和短时图片地址不要求登录。分析结果由模型生成，页面会标注「AI生成」。
 
-线上接口根地址是 `https://example.invalid/ootd`。健康检查：`GET https://example.invalid/ootd/api/v1/health`。
-
 ## 目录
 
 ```text
@@ -42,7 +40,7 @@ cp .env.example .env
 | --- | --- |
 | `APP_ENV` | 运行环境，本机用 `local` |
 | `DATA_DIR` | 数据和上传目录，默认 `./data` |
-| `PUBLIC_BASE_URL` | 对外访问根地址。线上为 `https://example.invalid/ootd` |
+| `PUBLIC_BASE_URL` | 对外访问根地址 |
 | `MAX_UPLOAD_BYTES` | 上传大小上限，默认 10 MiB |
 | `ANALYZE_IMAGE_MAX_EDGE` | 分析图长边像素 |
 | `ANALYZE_IMAGE_MAX_BYTES` | 分析图处理后大小上限 |
@@ -90,11 +88,9 @@ uvicorn app.main:app --host 0.0.0.0 --port 3399
 
 部署时使用单 worker，不要加 `--workers`。分析并发和排队计数在进程内维护，多进程会各算一份，上限会失效。当前使用 SQLite，不要换成其他数据库。
 
-线上把 `PUBLIC_BASE_URL` 设为 `https://example.invalid/ootd`，并在服务器环境中配置 `DEEPSEEK_API_KEY`、`WECHAT_APP_SECRET` 和 `DAILY_ANALYZE_LIMIT`。
+线上把 `PUBLIC_BASE_URL` 设为实际对外访问根地址，并在服务器环境中配置 `DEEPSEEK_API_KEY`、`WECHAT_APP_SECRET` 和 `DAILY_ANALYZE_LIMIT`。
 
 ## 接口
-
-线上请求都挂在 `https://example.invalid/ootd` 下，例如登录是 `POST https://example.invalid/ootd/api/v1/auth/login`。
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
@@ -115,7 +111,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 3399
 
 ## 导入小程序
 
-1. 确认后端已启动，或线上健康检查可用。当前小程序请求地址写在 `miniprogram/utils/config.js`，为 `https://example.invalid/ootd`。
+1. 确认后端已启动，或线上健康检查可用。小程序请求地址写在 `miniprogram/utils/config.js`。
 2. 打开微信开发者工具。
 3. 导入项目，目录选本仓库的 `miniprogram`。
 4. AppID 使用 `your-wechat-app-id`，已写在 `miniprogram/project.config.json`。
