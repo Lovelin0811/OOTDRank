@@ -90,7 +90,7 @@ def load_settings() -> Settings:
         deepseek_model=os.getenv("DEEPSEEK_MODEL", "deepseek-flash"),
         deepseek_timeout_seconds=float(os.getenv("DEEPSEEK_TIMEOUT_SECONDS", "60")),
         deepseek_max_tokens=_int("DEEPSEEK_MAX_TOKENS", 4096),
-        wechat_app_id=os.getenv("WECHAT_APP_ID", "your-wechat-app-id").strip(),
+        wechat_app_id=os.getenv("WECHAT_APP_ID", "").strip(),
         wechat_app_secret=os.getenv("WECHAT_APP_SECRET", ""),
         token_ttl_seconds=max(60, _int("TOKEN_TTL_SECONDS", 7200)),
     )

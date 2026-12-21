@@ -54,7 +54,7 @@ cp .env.example .env
 | `DEEPSEEK_MODEL` | 模型名 |
 | `DEEPSEEK_TIMEOUT_SECONDS` | 模型调用超时 |
 | `DEEPSEEK_MAX_TOKENS` | 模型输出长度上限 |
-| `WECHAT_APP_ID` | 小程序 AppID，当前为 `your-wechat-app-id` |
+| `WECHAT_APP_ID` | 小程序 AppID。模板里留空，部署时自行填写 |
 | `WECHAT_APP_SECRET` | 小程序密钥。模板里留空，只放后端环境，不要写进小程序 |
 | `TOKEN_TTL_SECONDS` | 登录态有效期，默认 2 小时 |
 
@@ -71,7 +71,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-编辑 `.env`，填入 `DEEPSEEK_API_KEY`、`DAILY_ANALYZE_LIMIT` 和 `WECHAT_APP_SECRET`。`PUBLIC_BASE_URL` 部署时自行填写；本机可用模板里的 `http://127.0.0.1:3399`。
+编辑 `.env`，填入 `DEEPSEEK_API_KEY`、`DAILY_ANALYZE_LIMIT`、`WECHAT_APP_ID` 和 `WECHAT_APP_SECRET`。`PUBLIC_BASE_URL` 部署时自行填写；本机可用模板里的 `http://127.0.0.1:3399`。
 
 真机调试需要监听所有网卡：
 
@@ -114,7 +114,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 3399
 1. 确认后端已启动，或线上健康检查可用。仓库里的 `miniprogram/utils/config.js` 默认请求 `http://127.0.0.1:3399`。本机或部署地址写在不入库的 `miniprogram/utils/config.local.js`，可复制 `config.local.example.js` 后自行填写。
 2. 打开微信开发者工具。
 3. 导入项目，目录选本仓库的 `miniprogram`。
-4. AppID 使用 `your-wechat-app-id`，已写在 `miniprogram/project.config.json`。
+4. AppID 部署时自行填写。仓库里的 `miniprogram/project.config.json` 只保留占位；本机真实 AppID 写在不入库的 `miniprogram/project.private.config.json`。
 5. 编译后从首页进入：拍照或从相册选图，确认预览，开始分析，查看结果。
 
 页面：
