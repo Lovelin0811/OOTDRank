@@ -25,6 +25,13 @@ Page({
     modelConfigured: false,
   },
 
+  onShareAppMessage() {
+    return {
+      title: "OOTD 穿搭评分，AI 帮你看看今天穿得怎么样",
+      path: "/pages/index/index",
+    };
+  },
+
   onShow() {
     this.refreshHealth();
     this.setData({ modelConfigured: isUserModelConfigured() });

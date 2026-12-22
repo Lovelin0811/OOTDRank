@@ -131,6 +131,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 3399
 - `pages/confirm/confirm`：预览、重选、压缩后上传并提交分析
 - `pages/result/result`：等待分析，展示总分、分项、建议
 
+首页和结果页可通过右上角菜单转发。结果页若已出分，转发标题会带上分数；打开后进入首页，不带上这次分析任务。
+
 选图用 `wx.chooseMedia`，上传用 `wx.uploadFile`，字段名是 `file`。
 
 正式小程序只能请求已配置的 HTTPS 备案域名。本机或真机联调局域网地址时，在开发者工具中打开 **详情 → 本地设置**，勾选 **不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书**。`miniprogram/project.config.json` 里已将 `setting.urlCheck` 设为 `false`。这项只用于开发阶段。

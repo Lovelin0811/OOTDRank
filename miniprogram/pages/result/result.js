@@ -63,6 +63,17 @@ Page({
     retrying: false,
   },
 
+  onShareAppMessage() {
+    const score = this.data.score;
+    const title = this.data.phase === "succeeded" && score
+      ? `我的今日穿搭得了 ${score} 分，你也来测测`
+      : "OOTD 穿搭评分，AI 帮你看看今天穿得怎么样";
+    return {
+      title,
+      path: "/pages/index/index",
+    };
+  },
+
   onLoad(query) {
     const app = getApp();
     this.taskId = (query && query.taskId) || app.globalData.lastTaskId || "";
